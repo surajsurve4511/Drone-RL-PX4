@@ -1,0 +1,61 @@
+# RL Training Hyperparameters
+# ============================
+# Following Stable-Baselines3 official documentation:
+# https://stable-baselines3.readthedocs.io/en/master/
+
+# ---------------------
+# Stage 1: Hover Stabilization
+# ---------------------
+hover:
+  algorithm: "PPO"             # Proximal Policy Optimization
+  policy: "MlpPolicy"         # Multi-layer perceptron policy
+  total_timesteps: 500_000     # Total training steps
+  learning_rate: 0.0003        # Adam learning rate
+  n_steps: 2048                # Steps per rollout
+  batch_size: 64               # Minibatch size
+  n_epochs: 10                 # Number of epoch when optimizing
+  gamma: 0.99                  # Discount factor
+  gae_lambda: 0.95             # GAE lambda for advantage estimation
+  clip_range: 0.2              # PPO clipping parameter
+  ent_coef: 0.01               # Entropy coefficient (exploration)
+  vf_coef: 0.5                 # Value function coefficient
+  max_grad_norm: 0.5           # Max gradient norm for clipping
+  
+  # Policy network architecture
+  policy_kwargs:
+    net_arch:
+      pi: [256, 256]           # Policy network: 2 hidden layers
+      vf: [256, 256]           # Value network: 2 hidden layers
+    activation_fn: "ReLU"
+
+  # Reward weights for hover task
+  reward:
+    position_weight: -1.0      # Penalize distance from target position
+    velocity_weight: -0.1      # Penalize velocity (want to hover still)
+    orientation_weight: -0.5   # Penalize tilt angle
+    alive_bonus: 0.5           # Reward for staying alive each step
+    action_penalty: -0.01      # Small penalty for large actions (smooth control)
+
+  # Environment parameters
+  env:
+    control_freq: 20           # Hz — RL step frequency
+    sim_steps_per_control: 5   # Physics steps per RL step
+    target_position: [0, 0, -5.0]  # NED: 5 meters altitude
+    position_tolerance: 0.5    # meters — success if within this
+
+# ---------------------
+# Evaluation
+# ---------------------
+eval:
+  n_eval_episodes: 10
+  eval_freq: 10_000            # Evaluate every N training steps
+  deterministic: true          # Use deterministic actions during eval
+  
+# ---------------------
+# Logging
+# ---------------------
+logging:
+  tensorboard_log: "logs/"
+  save_freq: 50_000            # Save checkpoint every N steps
+  checkpoint_dir: "checkpoints/"
+  verbose: 1

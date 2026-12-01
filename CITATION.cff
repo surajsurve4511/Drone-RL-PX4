@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use Drone-RL-PX4 in your robotics research, UAV control, or simulation studies, please cite it using the metadata below."
+title: "Drone-RL-PX4: Autonomous UAV Reinforcement Learning with PX4 SITL, Gazebo Harmonic, MuJoCo, and Stable-Baselines3"
+version: 0.1.0
+date-released: 2026-12-01
+authors:
+  - family-names: "Surve"
+    given-names: "Suraj Prakash"
+    alias: "surajsurve4511"
+repository-code: "https://github.com/surajsurve4511/Drone-RL-PX4"
+url: "https://github.com/surajsurve4511/Drone-RL-PX4"
+license: "AGPL-3.0-or-later"
+keywords:
+  - drone-reinforcement-learning
+  - px4-sitl
+  - gazebo-harmonic
+  - mujoco
+  - stable-baselines3
+  - gymnasium
+  - mavsdk
+  - autonomous-uav

@@ -1,0 +1,21 @@
+# Python & RL Caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Large External Stacks, Binaries, Checkpoints & Logs
+PX4-Autopilot/
+tools/*.AppImage
+checkpoints/
+logs/
+*.zip
+*.ckpt
+*.pt
+
+# Environment & IDE
+.env
+.env.*
+.vscode/
+.idea/

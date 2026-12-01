@@ -1,0 +1,66 @@
+<mujoco model="x500_quadrotor">
+  <compiler angle="radian" inertiafromgeom="false"/>
+  <option timestep="0.004" gravity="0 0 -9.81" integrator="RK4"/>
+
+  <visual>
+    <global offwidth="1280" offheight="720"/>
+    <headlight ambient="0.4 0.4 0.4" diffuse="0.8 0.8 0.8" specular="0.2 0.2 0.2"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.2 0.35 0.55" rgb2="0.05 0.08 0.15" width="512" height="512"/>
+    <texture name="grid" type="2d" builtin="checker" rgb1="0.18 0.2 0.22" rgb2="0.24 0.27 0.30" width="512" height="512" mark="edge" markrgb="0.35 0.4 0.45"/>
+    <material name="grid_mat" texture="grid" texrepeat="12 12" reflectance="0.1"/>
+    <material name="carbon" rgba="0.12 0.12 0.14 1"/>
+    <material name="arm_front" rgba="0.9 0.25 0.15 1"/>
+    <material name="arm_back" rgba="0.2 0.22 0.26 1"/>
+    <material name="rotor" rgba="0.25 0.75 0.95 0.6"/>
+    <material name="target_mat" rgba="0.1 0.95 0.35 0.35"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0 0 12" dir="0 0 -1" directional="true"/>
+    <geom name="ground" type="plane" size="50 50 0.1" material="grid_mat" condim="3"/>
+
+    <!-- Visual target hover marker at z = 5.0m (ENU; corresponds to NED z = -5.0m) -->
+    <site name="hover_target" pos="0 0 5.0" size="0.25" type="sphere" material="target_mat"/>
+
+    <!-- X500-matched quadrotor (1.5 kg, 0.25m arm radius) -->
+    <body name="drone" pos="0 0 0.2">
+      <freejoint name="root"/>
+      <inertial pos="0 0 0" mass="1.5" diaginertia="0.029 0.029 0.055"/>
+
+      <!-- Central body -->
+      <geom name="fuselage" type="box" size="0.10 0.08 0.035" material="carbon"/>
+
+      <!-- Landing skids -->
+      <geom name="skid_l" type="capsule" fromto="-0.12 0.10 -0.08 0.12 0.10 -0.08" size="0.01" material="carbon"/>
+      <geom name="skid_r" type="capsule" fromto="-0.12 -0.10 -0.08 0.12 -0.10 -0.08" size="0.01" material="carbon"/>
+
+      <!-- X-frame arms (45 deg) -->
+      <geom name="arm_fr" type="capsule" fromto="0 0 0 0.177 -0.177 0.01" size="0.012" material="arm_front"/>
+      <geom name="arm_fl" type="capsule" fromto="0 0 0 0.177 0.177 0.01" size="0.012" material="arm_front"/>
+      <geom name="arm_br" type="capsule" fromto="0 0 0 -0.177 -0.177 0.01" size="0.012" material="arm_back"/>
+      <geom name="arm_bl" type="capsule" fromto="0 0 0 -0.177 0.177 0.01" size="0.012" material="arm_back"/>
+
+      <!-- Rotor discs (visual) & thrust sites -->
+      <site name="motor_fr" pos="0.177 -0.177 0.02" size="0.015"/>
+      <site name="motor_fl" pos="0.177 0.177 0.02" size="0.015"/>
+      <site name="motor_br" pos="-0.177 -0.177 0.02" size="0.015"/>
+      <site name="motor_bl" pos="-0.177 0.177 0.02" size="0.015"/>
+
+      <geom name="disc_fr" type="cylinder" pos="0.177 -0.177 0.025" size="0.11 0.004" material="rotor" contype="0" conaffinity="0"/>
+      <geom name="disc_fl" type="cylinder" pos="0.177 0.177 0.025" size="0.11 0.004" material="rotor" contype="0" conaffinity="0"/>
+      <geom name="disc_br" type="cylinder" pos="-0.177 -0.177 0.025" size="0.11 0.004" material="rotor" contype="0" conaffinity="0"/>
+      <geom name="disc_bl" type="cylinder" pos="-0.177 0.177 0.025" size="0.11 0.004" material="rotor" contype="0" conaffinity="0"/>
+    </body>
+  </worldbody>
+
+  <!-- 4 motor thrust actuators (+Z in body frame), max ~8N each (32N total for 1.5kg = >2:1 TWR) -->
+  <actuator>
+    <general name="thrust_fr" site="motor_fr" gear="0 0 1 0 0 0.015" ctrllimited="true" ctrlrange="0 8.5"/>
+    <general name="thrust_fl" site="motor_fl" gear="0 0 1 0 0 -0.015" ctrllimited="true" ctrlrange="0 8.5"/>
+    <general name="thrust_br" site="motor_br" gear="0 0 1 0 0 -0.015" ctrllimited="true" ctrlrange="0 8.5"/>
+    <general name="thrust_bl" site="motor_bl" gear="0 0 1 0 0 0.015" ctrllimited="true" ctrlrange="0 8.5"/>
+  </actuator>
+</mujoco>

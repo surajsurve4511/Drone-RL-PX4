@@ -1,0 +1,54 @@
+# Drone RL Training Configuration
+# =================================
+
+# ---------------------
+# Drone Flight Dynamics
+# (Ported from your existing drone_config.yaml in MY_OS/AAI/)
+# ---------------------
+drone:
+  model: "x500"               # PX4 vehicle model (x500 quadrotor)
+  max_velocity: 15.0           # m/s
+  max_altitude: 100.0          # meters
+  cruise_altitude: 10.0        # meters (lower for RL training)
+  max_tilt_angle: 45.0         # degrees
+  mass: 1.5                    # kg (x500 default)
+
+# ---------------------
+# Sensors
+# ---------------------
+sensors:
+  imu_rate: 100                # Hz
+  gps_rate: 10                 # Hz
+  lidar_enabled: false         # Stage 1 doesn't need LiDAR
+  camera_enabled: false        # Stage 1 doesn't need camera
+  barometer_rate: 50           # Hz
+
+# ---------------------
+# PX4 SITL Connection
+# Official MAVSDK-Python default: udpin://0.0.0.0:14540
+# See: https://mavsdk.mavlink.io/main/en/python/
+# ---------------------
+connection:
+  mavsdk_address: "udpin://0.0.0.0:14540"
+  qgc_address: "udp://0.0.0.0:14550"     # QGC auto-connects here
+  sitl_speedup: 1.0            # Real-time factor (1.0 = real-time, increase for faster training)
+
+# ---------------------
+# Safety Limits
+# ---------------------
+safety:
+  max_episode_altitude: 50.0   # meters - terminate if exceeded
+  min_altitude: 0.3            # meters - terminate if below (crashed)
+  max_velocity_magnitude: 20.0 # m/s - terminate if exceeded
+  max_tilt: 60.0               # degrees - terminate if exceeded
+  geofence_radius: 100.0       # meters from home position
+  max_episode_time: 60.0       # seconds
+
+# ---------------------
+# Gazebo World
+# ---------------------
+gazebo:
+  world: "default"             # Gazebo world (default for Stage 1)
+  headless: true               # True = server-only (zero GUI overhead, identical physics)
+  physics_rate: 250            # Hz (Gazebo physics step rate)
+  real_time_update_rate: 250   # Hz
